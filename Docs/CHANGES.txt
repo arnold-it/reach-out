@@ -1,0 +1,257 @@
+Reach Out - changes
+===================
+
+One changelog for the whole project: Reach Out (Reach.exe), the Reach Out
+Relay server (ReachRelay.exe) and its Manager (ReachRelayManager.exe).
+Reach.exe shows this file under Help > About > What's new.
+
+Version numbers: major.minor.release.build (Project > Options > Version Info,
+Release configuration). The build number goes up by itself with every compile;
+updates to Reach Out are compared on the build number only. The rest is raised
+when a setup goes to customers:
+
+  minor    (1.3)    the release has new features - set Release back to 0
+  release  (1.3.1)  the release only fixes things
+  major    (2.0)    old clients cannot work with the new relay (or the other
+                    way round), so everything must be updated at once
+
+Reach Out and the relay have their own numbers (now 1.2 and 1.4). ReachRelay
+and ReachRelayManager always carry the same major.minor. When raising a
+version, also set ProductVersion (same screen) to the new major.minor, and move
+the "Not released yet" list below under a heading with the new number and the
+date. The setups (Setup\*.iss) read the version from the built exe by
+themselves.
+
+
+Not released yet (next: Reach Out 1.3, relay 1.5)
+-------------------------------------------------
+Added
+- IT > PC Move: move the settings of an old PC to a new one. Export reads the
+  helped PC (Wi-Fi with keys, wallpaper and colours, taskbar and Start, mapped
+  drives, printers, VPN, apps for winget, mail account details, signatures and
+  Office settings, region, power, scheduled tasks, BitLocker and more) into one
+  password-protected .reachpc file (AES-256-GCM). Import shows everything in a
+  tree to untick, makes a restore point, installs apps with winget and ends
+  with a report with a "still to do" list. Files, photos, passwords and mail
+  itself are not in the file; the windows and the report say so.
+- Relay server security (Manager > Security): addresses that guess IDs, send
+  bad data or flood the server are banned for a while (15 minutes, then 2
+  hours, then 24 hours); trusted and blocked addresses and countries; a
+  license key can be limited to its customer's address ranges and/or
+  countries (country list: IP to Country Lite by DB-IP, CC BY 4.0, fetched by
+  the relay every month when countries are used).
+- Audit log (Manager > Security > Audit log): every introduction, session,
+  refusal, ban and change made in the Manager, with both PCs' IDs and
+  addresses. Each line is chained to the one before and signed with the
+  relay's key, so a changed or removed line shows up in "Check". Export to CSV.
+- Manager > Network: how links between PCs go (direct, same network, through
+  the server, failed) per month and kind of network, with advice; a self-test
+  that asks another relay to try UDP 47800 and the TCP ports from the
+  internet (2 minutes after the relay starts, then daily; a blocked port is a
+  warning); backup relays and the WebSocket address.
+- Reach Out: a backup relay (a second server with a copy of the data folder,
+  so the same key) is used when the server cannot be reached at all, and
+  Reach Out goes back to the first one when it answers again. After the TCP
+  ports it also tries a WebSocket over 443 (wss://<server>/reach/ws, with the
+  PC's own proxy settings), for networks that only let web traffic out. A web
+  server on 443 (openresty, nginx) needs a few lines for /reach/ws; the
+  Network tab shows them.
+- The relay no longer makes a new identity key by itself when ReachRelay.key
+  is missing but one was made before (every license is signed with it): it
+  says to restore the backup. Manager > Settings > Backup > "Restore the
+  newest backup" restores it in one go after reinstalling.
+- Relay Manager: the tabs have clear colours (blue for the open tab).
+- Primary and backup relays (Pro, relay 1.6): with a server license for more
+  relays, one relay is the PRIMARY and the others are BACKUPS (Manager >
+  Network > Servers). Bans, blocked addresses and countries, licenses by
+  place, company name, logo and prices are changed on the primary only (greyed
+  on a backup: "Managed by the primary relay"); the backups take them over
+  every minute, and a ban a backup makes goes to every relay. When the primary
+  is gone, "Promote to primary" on a backup; the other relays follow. The
+  Servers page shows every relay (version, last heard, last in step); the
+  audit logs of all relays export to one CSV. Reach Out gets the list of
+  relays and tries them in order. The server license has a "Relays" number;
+  the copied-license check allows that many servers. Free = one relay.
+- Free version: a session that has to go through the relay (no direct link)
+  still works but slowly (about 2 Mbit/s); the session bar says "through the
+  server, limited speed (full speed with Pro)".
+- New Free and Pro (2026-12-06): the free version has NO time limit any more
+  (the 60 minutes per PC per day are gone). Free = at most 5 PCs, and a session
+  that has to go through the server is slower. Pro = any number of PCs, full
+  speed, company name and logo, backup relays, the IT menu (checks, tools,
+  scripts) and PC Move, unattended access and recording. With a free key the
+  IT menu says "This is a Pro feature".
+- TCP fallback on ports 8443, 443 and 80, tried in that order when UDP is
+  blocked; the relay setup opens all three in Windows Firewall.
+- Backup schedule: pick the days and hours (e.g. "3", "9,13,17", "8-18", "*")
+  in Manager > Settings > Backup.
+- Up to 60 frames per second: up to 4 frames in flight; the helped PC starts at
+  60 and drops to 30 by itself when the line cannot keep up.
+- One project folder (Studio\Projects\Reach) with Source, Setup and Docs, one
+  group project (Reach.groupproj) and this changelog.
+- Free and Pro, made by the server. The relay without a server license is the
+  free version: it serves at most 5 PCs (a PC unused for 30 days frees its
+  place) and each PC has 60 minutes of sessions a day (kept on disk, signed,
+  so a restart or an edit gives no new time). With a server license (Pro)
+  there are no such limits, and Reach Out shows the company name from the
+  license (it cannot be changed). A Pro server checks its license with the
+  vendor's relay once a day: a revoked or copied license, or 30 days without
+  an answer, makes it the free version. Reach Out shows the time left on the
+  session bar, warns 5 minutes before the end and ends the session itself.
+  Manager > Settings > Licenses > Free and Pro shows which one the server is.
+  See Docs\LICENSING.md.
+- relay.arnoldit.nl is no longer a public server: Reach Out has no built-in
+  server (it uses the server on its own PC or asks for an address once), the
+  vendor's relay only connects PCs with a key made there, and any owner can
+  switch on the same rule. ReachRelaySetup can install Reach Out as well.
+- Main window: the Sessions menu is gone (session history has its own
+  button, a further PC is opened with Connect, Exit is in the tray menu).
+  Settings > Updates > download page opens the Reach Out download section.
+- Service mode (Settings > Service): the Reach Support Agent service keeps
+  Reach Out running in the background for whoever is signed in, and starts it
+  again when it is closed, so a helper can always connect. The person at the
+  PC is still asked Allow / Deny, unless Unattended access is on (Pro). A
+  machine setting (HKLM\SOFTWARE\Reach Out, KeepReachRunning), changed through
+  "Reach.exe /servicemodeon" / "/servicemodeoff" as administrator. A second
+  background copy of Reach Out in the same session now quits by itself.
+- Sign-in screen: when the helper restarts a PC that keeps its ID and has the
+  support service, the helper sees the Windows sign-in screen right after the
+  restart and can type the password. The service starts Reach Out as SYSTEM
+  there (Reach.exe /logon); it lets in only the helper who restarted the PC
+  (a one-time restart ticket, valid 15 minutes), shows "Reach Out: <helper>
+  is connected" on the sign-in screen and leaves when someone signs in. The
+  helper then reconnects by itself without the consent question (once). A Pro
+  PC with Unattended and service mode on can always be reached at the sign-in
+  screen. Ctrl+Alt+End on the helper's keyboard sends Ctrl+Alt+Del. Settings
+  for it are kept in HKLM\SOFTWARE\Reach Out\Logon (SYSTEM and
+  administrators only). No file transfer, chat or clipboard at the sign-in
+  screen.
+  It also works when Reach Out on the helped PC runs in a Remote Desktop
+  session. The helper's tab shows "The other computer is restarting" and
+  closes; after the sign-in the helper is back within about 10 seconds. A
+  "Ctrl+Alt+Del" button on the session bar.
+- No picture yet: the helper shows "Waiting for an image..." in the middle
+  of the tab, and says so when the other PC's Remote Desktop window is
+  closed (Windows draws no screen then).
+- The setup (ReachSetup.exe) switches service mode on by default on a new
+  install: Reach Out runs for whoever is signed in and keeps its ID.
+  Unattended stays off; an upgrade keeps the existing choice.
+- New look in the Windows 11 (WinUI / Fluent) style. The main window has its
+  own title bar with the Options and Help menus, Windows 11 caption buttons
+  (Snap Layouts on the maximize button), Mica behind the title bar, rounded
+  corners and a dark frame by night; helped PCs show as tabs in that title
+  bar. Cards, switches, the Day / Auto / Night choice, fields and buttons
+  follow the WinUI look in day and night. The session bar is a WinUI command
+  bar with a red Disconnect on the right and a line under it with the check
+  number, frames per second, the screen size and the session time. Messages
+  and questions now open inside the window (dimmed behind) instead of as
+  separate Windows boxes. On Windows 10 the title bar is plain, without Mica.
+- Title bar menus Options, Help and a new IT menu (checks for the helped PC;
+  for now one placeholder, "coming soon"). Alt+O, Alt+H and Alt+I open them.
+  On the PC being helped the menus leave the title bar for the whole session
+  and come back when it ends. Once the person allows the session Reach Out
+  minimizes itself as before; when the session ends it comes back by itself,
+  unless the person had opened it again in the meantime.
+- IT menu with checks of the helped PC (only in the title bar while you
+  are connected to a PC you help), run there and shown on the helper's
+  screen in an IT window: Health check (one green / orange / red summary),
+  Disk space and clean-up (free space per drive, biggest folders, temporary
+  files, Windows Update downloads, Recycle Bin, each with Clean up), Memory
+  and processor (top programs with End task), Startup programs (enable /
+  disable, like Task Manager), Windows Update and security (updates waiting,
+  restart pending, Defender, antivirus, firewall), System information (model,
+  serial, Windows, uptime, SSD/HDD and disk health, battery wear), Network
+  test (router, ping, DNS, web access, Wi-Fi signal, optional speed test),
+  Recent problems (blue screens, unexpected shutdowns, disk errors, crashes
+  and the most frequent errors of the last 7 days). Open on the helped PC:
+  Task Manager, Services, Device Manager, Event Viewer, Disk Cleanup,
+  Programs and Features, admin command prompt. Save report writes all checks
+  of the session to one HTML page for the customer. Changing something needs
+  full control; work that needs administrator rights goes through the
+  support service when Reach Out is not running as administrator.
+- IT > Scripts: ready-made repairs that run on the helped PC with their
+  output live on your screen (Stop, Copy, Save log): print spooler (clear
+  stuck print jobs), network (flush DNS, full Winsock / TCP/IP reset,
+  restart the adapters, after which Reach Out reconnects by itself),
+  clean-up (temp files, Recycle Bin, caches, old logs), Windows Update
+  repair, system files (DISM + SFC), Microsoft Store and apps, Teams and
+  Outlook cache, Office sign-ins, Start menu and taskbar, Windows Search
+  index, clock and time sync, and OneDrive (show how it is set up; reset and
+  reconnect every account and SharePoint / Teams library). Add your own
+  PowerShell scripts in your scripts folder (IT > Scripts > Open my scripts
+  folder, with a template). A script asks first, needs full control, and
+  runs as administrator through the support service where it needs to.
+- The session bar's Admin rights button only shows while the helped PC has no
+  admin windows yet. When the helped PC already has them (Reach Out runs as
+  administrator, or the support service is there), the button goes away and
+  the line under the bar says "Admin". Its hint explains what it does. A
+  helped PC with an older Reach Out keeps the button, as before.
+Fixed
+- The relay could use a whole CPU core while idle: a TCP connection with
+  half a frame (or half a web request) in its buffer was handled again at
+  once, over and over, without waiting for the rest.
+- On a fast network the picture stayed below 30 frames a second instead of
+  60: the capture timer ran on the 15.6 ms Windows clock tick (Windows 11
+  ignores the finer timer for a minimized program), and the colour
+  conversion before and after the video encoder ran on one CPU core only;
+  it now uses up to 8.
+- After a quiet screen (e.g. Word) the picture could stay at 30 frames a
+  second when a video started. Quiet moments no longer count, and 60 is tried
+  again after 6 seconds (at most 30 seconds when it keeps failing).
+- Reach Out sometimes showed a cut-off second "Options  Help" line just
+  under the title bar: the window still had an old-style menu bar hidden
+  behind the new title bar, which Windows drew now and then.
+
+Changed
+- Open core (no change for users): the IT checks, scripts, PC Move and the IT
+  menu moved to Source\Pro (closed). The open units reach them only through
+  hooks (ReachExtensions, ReachSession GProbeRun/GScriptStart/GScriptStop), so
+  Source without Pro builds a working free Reach Out. Setup\ExportOpen.ps1
+  makes that open edition in Projects\Reach-Open and checks it for Pro code
+  and secrets; nothing is published by it.
+- The status bar at the bottom no longer shows the build number; it only
+  says so when an update is available.
+- Help > About is simpler: name and version, this PC's ID, the license, the
+  server, the Windows version, a Copy details button for support mails and
+  What's new. The list of techniques inside is gone.
+
+
+Reach Out 1.2, relay 1.4 (2026-10-06)
+-------------------------------------
+Added
+- IT > PC Move: move the settings of an old PC to a new one. Export reads the
+  helped PC (Wi-Fi with keys, wallpaper and colours, taskbar and Start, mapped
+  drives, printers, VPN, apps for winget, mail account details, signatures and
+  Office settings, region, power, scheduled tasks, BitLocker and more) into one
+  password-protected .reachpc file (AES-256-GCM). Import shows everything in a
+  tree to untick, makes a restore point, installs apps with winget and ends
+  with a report with a "still to do" list. Files, photos, passwords and mail
+  itself are not in the file; the windows and the report say so.
+- TCP fallback when UDP is blocked, and relay forwarding when the two PCs
+  cannot reach each other directly.
+- Help > Test the connection (NAT check), full screen (F11) and fit modes
+  (smooth, sharp, 1:1) in the viewer.
+- The relay serves a copy of the Reach Out update for PCs that cannot reach
+  the web site; Manager > Settings > Ports shows which program holds a port.
+Fixed
+- A session no longer hangs on a stuck frame.
+
+
+Relay 1.3 (2026-10-04)
+----------------------
+Added
+- Uptime figures, run in a console window from the Manager, support archive,
+  anonymous feedback (Help > Request a feature...), encrypted daily backups
+  with SFTP copy and restore.
+- Session reports for Corporate: the helper fills in a short form after each
+  session; the Manager has a Session reports tab with CSV export.
+- New look for Reach Out: day/night styles, saved PCs, address book sync with
+  pairing codes.
+
+
+Earlier (2026-10-01 to 2026-10-03)
+----------------------------------
+- First versions: encrypted sessions (AES-256-GCM, ECDH/ECDSA P-256), the relay
+  as a Windows service with the Manager, the support service for UAC screens,
+  "Keep this ID", license keys signed by the relay, signed automatic updates,
+  H.264 video through Media Foundation, sound, chat and file transfer.

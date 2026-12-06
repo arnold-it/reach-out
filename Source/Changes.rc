@@ -1,0 +1,4 @@
+// CHANGES.txt compiled into Reach.exe, shown under Help > About > What's new.
+// One file to maintain: the changelog in Reach\Docs. Use Build (not Compile)
+// for a release, so this is compiled again.
+CHANGES RCDATA "..\\Docs\\CHANGES.txt"

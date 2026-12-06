@@ -1,0 +1,19 @@
+# made by ExportOpen.ps1, not part of the project
+.reach-open-export
+
+# Delphi output and IDE files
+Win32/
+Win64/
+__history/
+__recovery/
+*.dcu
+*.exe
+*.dll
+*.map
+*.drc
+*.identcache
+*.local
+*.stat
+*.err
+*.tvsconfig
+Changes.res
